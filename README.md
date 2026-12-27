@@ -32,7 +32,7 @@ pytest tests --ignore=tests/v3
 
 ## V2 Production Core vs. V3 Experimental Candidate
 
-STRATHMARK enforces strict causal evaluation (exclusive UTC cutoffs, frozen pre-lock calibration, and locked future test windows) and deliberately keeps experimental models out of production unless they clear pre-registered promotion gates.
+STRATHMARK enforces strict causal evaluation (exclusive UTC cutoffs, frozen pre-lock calibration, and locked future test windows) and deliberately keeps experimental models out of production unless they clear pre-registered promotion gates. Top-level `strathmark` exports only the established V2 production core (`strathmark.__all__` excludes `strathmark.v3`), while `strathmark.v3` is quarantined with explicit metadata (`__experimental__ = True`, `__promoted__ = False`, `__authority__ = "non_production_quarantined"`). Distributed `py3-none-any` wheels exclude native Windows `.dll` files (`strathmark/v3/native/*.dll` remains in source and sdist archives for designated Windows verification).
 
 | Dimension | V2 Production Core (`2.0.0` contract) | V3 Experimental Candidate (`3.0.0`) |
 | --- | --- | --- |
@@ -41,7 +41,7 @@ STRATHMARK enforces strict causal evaluation (exclusive UTC cutoffs, frozen pre-
 | **Causal & statistical hygiene** | Within-competitor fixed effects (jointly controlling for wood properties) eliminate Simpson's paradox diameter confounding (`log_diameter_SB = +1.70`, `log_diameter_UH = +2.20`); monotonic conformal radii enforce `radius(0) >= radius(1-3) >= radius(4+)` | Strict chronological tournament-grouped splits; stationary calendar-day history features (`history_span_days`, `recent_interval_days`, `history_log_trend`) with zero DB-sequence ID leakage |
 | **LLM role** | Narrative-only (never touches numeric predictions or marks) | Local LLM council remains **unpromoted / unavailable** in competition profiles because pilot quorum and accuracy gates were not met |
 | **Locked out-of-time performance** | **16.40 s MAE / 35.10 s RMSE** (4.55 s median error, 95.3% 90%-interval coverage) vs. 20.52 s MAE / 44.48 s RMSE strict incumbent (**+20.1% MAE improvement**, [model card](docs/MODEL_CARD_V2.md), [validation report](benchmarks/prediction_v2_report.md)) | Separate [Accuracy Preview](tools/accuracy-preview/README.md) calibration candidate improved historical MAE by 2.81% (23.12 s to 22.47 s on 278 examined rows), missing the 5% qualification gate — **not enabled in competition predictions** |
-| **Runtime dependencies** | Core NumPy + Pandas only; checksummed JSON artifact (`strathmark/models/prediction_v2_core.json`) | Designated Python 3.13 lockfile + optional CatBoost & `cryptography` extras |
+| **Runtime dependencies** | Core: `pandas`, `numpy`, `requests`, `openpyxl`, `ulid-py` (optional `api`/`ml`/`llm`/`db`/`workspace` extras); checksummed JSON artifact (`strathmark/models/prediction_v2_core.json`) | Designated Python 3.13 lockfile + optional `v3-candidate` (`catboost`, `cryptography`) extras; `py3-none-any` wheels exclude native Windows `.dll` binaries |
 
 ## Understanding Handicap Marks
 

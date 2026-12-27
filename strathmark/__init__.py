@@ -44,6 +44,11 @@ Design Rules (invariants enforced in all submodules)
 Downstream integration:
     Pin an immutable reviewed release or commit. STRATHEX uses direct Python for its
     offline default and may select the REST /calculate transport explicitly.
+
+Production vs. V3 Boundary:
+    Top-level ``strathmark`` exposes only the established V2 production core and
+    must never import or re-export ``strathmark.v3``. Experimental V3 contracts
+    remain quarantined under ``strathmark.v3`` until promotion gates pass.
 """
 
 from strathmark.auth import (
