@@ -3,6 +3,7 @@ from __future__ import annotations
 import json
 import shutil
 import sys
+from decimal import Decimal
 from pathlib import Path
 from random import Random
 from types import SimpleNamespace
@@ -10,15 +11,20 @@ from types import SimpleNamespace
 import numpy as np
 import pytest
 
+from strathmark.v3.contracts import forecasts as forecasts_module
 from strathmark.v3.contracts.canonical import canonical_digest
 from strathmark.v3.contracts.forecasts import (
     AssessorKind,
     PositiveTimeDistribution,
     QuantilePoint,
     SamplingSpec,
+    sample_aligned_positive_distributions,
 )
+from strathmark.v3.domain import joint_dependence as joint_dependence_module
 from strathmark.v3.domain import optimizer as optimizer_module
-from strathmark.v3.domain.joint_dependence import _rank_uniform
+from strathmark.v3.domain import optimizer_kernel as optimizer_kernel_module
+from strathmark.v3.domain import pooling as pooling_module
+from strathmark.v3.domain.joint_dependence import _joint_uniforms_from_slots, _rank_uniform
 from strathmark.v3.domain.optimizer import (
     OptimizationCompetitor,
     OptimizationField,
@@ -413,6 +419,98 @@ def test_large_candidate_evaluation_routes_through_verified_kernel(
 
     assert actual == expected
     assert calls == 1
+
+
+def test_bundled_kernel_identity_allows_absent_dll_and_enforces_require_binary(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    manifest = json.loads(NATIVE_MANIFEST.read_text("utf-8"))
+    shutil.copyfile(NATIVE_MANIFEST, tmp_path / NATIVE_MANIFEST.name)
+    shutil.copyfile(NATIVE_ROOT / "optimizer_kernel.rs", tmp_path / "optimizer_kernel.rs")
+    monkeypatch.setattr(optimizer_kernel_module, "_NATIVE_ROOT", tmp_path)
+
+    assert bundled_kernel_identity() == manifest
+    with pytest.raises(KernelIntegrityError, match="unreadable"):
+        bundled_kernel_identity(require_binary=True)
+
+    tampered_binary = tmp_path / NATIVE_BINARY.name
+    shutil.copyfile(NATIVE_BINARY, tampered_binary)
+    with tampered_binary.open("ab") as stream:
+        stream.write(b"tamper")
+    with pytest.raises(KernelIntegrityError, match="binary digest mismatch"):
+        bundled_kernel_identity()
+
+
+def test_samplers_fall_back_to_python_when_dll_absent_on_win32(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    shutil.copyfile(NATIVE_MANIFEST, tmp_path / NATIVE_MANIFEST.name)
+    shutil.copyfile(NATIVE_ROOT / "optimizer_kernel.rs", tmp_path / "optimizer_kernel.rs")
+    monkeypatch.setattr(optimizer_kernel_module, "_NATIVE_ROOT", tmp_path)
+    monkeypatch.setattr(optimizer_kernel_module.sys, "platform", "win32")
+    monkeypatch.setattr(forecasts_module, "_NATIVE_STANDARD_SAMPLER", None)
+    monkeypatch.setattr(forecasts_module, "_NATIVE_STANDARD_SAMPLER_INITIALIZED", False)
+    monkeypatch.setattr(pooling_module, "_NATIVE_LINEAR_POOL_SAMPLER", None)
+    monkeypatch.setattr(pooling_module, "_NATIVE_LINEAR_POOL_SAMPLER_INITIALIZED", False)
+    monkeypatch.setattr(joint_dependence_module, "_NATIVE_RANK_UNIFORM_GENERATOR", None)
+    monkeypatch.setattr(
+        joint_dependence_module, "_NATIVE_RANK_UNIFORM_GENERATOR_INITIALIZED", False
+    )
+
+    uniforms = tuple(
+        ("0.1", "0.3333333333333333333333333334", "0.5", "0.9")[index % 4] for index in range(4096)
+    )
+    spec = SamplingSpec(29, 4096, uniforms, "c" * 64)
+    distributions = tuple(
+        PositiveTimeDistribution(
+            tuple(
+                QuantilePoint(probability, time_ms)
+                for probability, time_ms in zip(("0.1", "0.5", "0.9"), times, strict=True)
+            )
+        )
+        for times in (
+            (23_000, 30_000, 41_000),
+            (31_000, 45_000, 70_000),
+            (45_000, 65_000, 100_000),
+        )
+    )
+    aligned = sample_aligned_positive_distributions(distributions, spec)
+    assert tuple(item.samples_ms for item in aligned) == tuple(
+        distribution._sample_scaled_probabilities(
+            spec._scaled_common_uniforms,
+            spec._common_uniform_exponent,
+        )
+        for distribution in distributions
+    )
+
+    mixture = LinearPooledDistribution(
+        tuple(
+            LinearPoolComponent(kind, weight, distribution)
+            for kind, weight, distribution in zip(
+                (AssessorKind.FORMULA, AssessorKind.ML, AssessorKind.LLM_COUNCIL),
+                (
+                    "0.3333333333333333333333333333333333",
+                    "0.3333333333333333333333333333333333",
+                    "0.3333333333333333333333333333333334",
+                ),
+                distributions,
+                strict=True,
+            )
+        )
+    )
+    assert mixture.sample(spec).samples_ms == mixture._sample_scaled_python(spec).samples_ms
+
+    seed = 123_456
+    rank_uniforms = _joint_uniforms_from_slots(
+        (("slot:0", 0), ("slot:1", 1)),
+        seed,
+        4096,
+        Decimal("0"),
+    )
+    assert rank_uniforms == {
+        "slot:0": tuple(_rank_uniform(seed, draw, "crn:0") for draw in range(4096)),
+        "slot:1": tuple(_rank_uniform(seed, draw, "crn:1") for draw in range(4096)),
+    }
 
 
 def _sha256(path: Path) -> str:

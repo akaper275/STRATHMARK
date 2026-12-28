@@ -135,14 +135,20 @@ historical records; new qualification must be regenerated with authenticated too
 on the designated host. Formula Node and modules require a separate independently
 approved manifest. None of these changes grants Windows CNG production eligibility.
 
-V2 is a portable Python library. STRATHMARK 3.0.0rc7 also supplies the separate
+V2 is a portable Python library, and top-level `strathmark` exports only the V2
+production core (`strathmark.v3` is quarantined with `__experimental__ = True`,
+`__promoted__ = False`, and `__authority__ = "non_production_quarantined"`).
+STRATHMARK 3.0.0 also supplies the separate
 [Linux local competition profile](V3_LINUX_COMPETITION.md), using real Formula/ML,
 persistent local P-256 keys, explicit approval/issue, settlement and later rounds.
 Its authority is the declared local operator policy; it does not claim Windows
 CNG qualification. V3 race-day authority under the V7 production contract still
 requires the designated Windows installation, non-exportable CNG identities and
-qualified three-assessor factory. The wheel retains the Windows optimizer DLL,
-so the project makes no blanket OS-independent metadata claim.
+qualified three-assessor factory. Distributed `py3-none-any` wheels exclude
+`strathmark/v3/native/*.dll` (falling back cleanly to Python when absent), while
+source checkouts and source archives retain the Windows optimizer `.dll`, Rust
+source, and manifest for designated Windows qualification; the project makes no
+blanket OS-independent claim for V3 production authority.
 
 Public wheel and source archives exclude operator workbooks and signing keys. The
 source archive retains the synthetic Formula golden workbook. Reproducing workbook-

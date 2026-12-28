@@ -41,6 +41,7 @@ def test_installed_wheel_contains_and_verifies_distinct_v3_contract(tmp_path: Pa
             name for name in names if name.endswith(".dist-info/entry_points.txt")
         )
         entry_points = archive.read(entry_points_name).decode("utf-8")
+    assert not any(name.lower().endswith(".dll") for name in names)
     assert "strathmark/v3/contracts/v3_consumer.openapi.json" in names
     assert "strathmark/v3/contracts/v3_consumer.openapi.sha256" in names
     assert "strathmark/v3/contracts/windows_capacity_manifest.json" in names
@@ -81,6 +82,8 @@ from strathmark.private_storage import private_directory
 # The caller owns this fresh pytest fixture, including all installed probe data.
 private_directory(Path.cwd())
 from strathmark.consumer_contract import load_shadow_consumer_contract
+from strathmark.v3 import composition as v3_composition
+from strathmark.v3 import linux_lifecycle as v3_linux_lifecycle
 from strathmark.v3.api.app import create_v3_app
 from strathmark.v3.api.auth import InMemoryCredentialSecretStore, ServiceCredentialRegistry
 from strathmark.v3.consumer_contract import (
@@ -88,6 +91,7 @@ from strathmark.v3.consumer_contract import (
     load_v3_consumer_contract,
     v3_consumer_contract_digest,
 )
+from strathmark.v3.domain import optimizer as v3_optimizer
 from strathmark.v3.infrastructure.sqlite.event_store import SQLiteEventStore
 from strathmark.v3.application.cutover import verify_windows_capacity_manifest
 from strathmark.v3.application.operations import (
@@ -103,6 +107,10 @@ from importlib.metadata import distribution, version
 import strathmark
 v3 = load_v3_consumer_contract()
 assert strathmark.__version__ == sys.argv[3]
+assert Path(strathmark.__file__).resolve().is_relative_to(Path(sys.argv[1]).resolve())
+assert v3_optimizer.OPTIMIZER_IMPLEMENTATION_DIGEST
+assert v3_composition is not None
+assert v3_linux_lifecycle is not None
 assert version("strathmark") == sys.argv[3]
 console_scripts = {
     item.name: item.value

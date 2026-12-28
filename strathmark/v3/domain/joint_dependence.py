@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import sys
 from dataclasses import InitVar, dataclass, field
 from decimal import ROUND_HALF_EVEN, Decimal, localcontext
 from hashlib import sha256
@@ -1767,7 +1766,7 @@ def _joint_uniforms_from_slots(
         if draw_count == 4096 and not _NATIVE_RANK_UNIFORM_GENERATOR_INITIALIZED:
             from strathmark.v3.domain.optimizer_kernel import load_bundled_kernel
 
-            _NATIVE_RANK_UNIFORM_GENERATOR = load_bundled_kernel(required=sys.platform == "win32")
+            _NATIVE_RANK_UNIFORM_GENERATOR = load_bundled_kernel(required=False)
             _NATIVE_RANK_UNIFORM_GENERATOR_INITIALIZED = True
         if draw_count == 4096 and _NATIVE_RANK_UNIFORM_GENERATOR is not None:
             rows = _NATIVE_RANK_UNIFORM_GENERATOR.generate_independent_rank_uniforms(

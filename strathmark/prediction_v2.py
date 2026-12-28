@@ -389,7 +389,7 @@ class PredictiveDistribution:
         rng = np.random.default_rng(seed)
         independent = rng.standard_normal(size)
         shared_scale = float(self.metadata.get("shared_log_scale", 0.0))
-        shared = 0.0
+        shared: float | np.ndarray = 0.0
         if shared_standard_normal is not None:
             individual_scale = math.sqrt(max(self.log_scale**2 - shared_scale**2, 1e-12))
             supplied = np.asarray(shared_standard_normal, dtype=float)

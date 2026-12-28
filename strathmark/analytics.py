@@ -157,7 +157,7 @@ def rolling_origin_analysis(
 
     cohorts: Dict[str, Dict[str, Any]] = {}
     for name, values in report.cohort_metrics.items():
-        cohort = dict(values)
+        cohort: Dict[str, Any] = dict(values)
         cohort_count = int(cohort.get("count", 0))
         cohort["claim_eligible"] = cohort_count >= minimum_cohort_rows
         cohort["sample_label"] = (

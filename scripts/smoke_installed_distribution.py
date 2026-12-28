@@ -269,6 +269,8 @@ def main(argv: list[str] | None = None) -> int:
         for name in names
     ):
         raise SystemExit("operator workbook or signing key must not enter a public release")
+    if args.kind == "wheel" and any(name.lower().endswith(".dll") for name in names):
+        raise SystemExit("native Windows .dll binaries must not enter a py3-none-any wheel")
     if args.all_extras:
         if args.kind != "wheel":
             raise SystemExit("--all-extras requires --kind wheel")
