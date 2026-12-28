@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import hashlib
 import struct
-import sys
 from bisect import bisect_left
 from dataclasses import InitVar, dataclass, field
 from decimal import ROUND_HALF_EVEN, Decimal, localcontext
@@ -729,7 +728,7 @@ def _sample_standard_quantile_rows(
     if not _NATIVE_STANDARD_SAMPLER_INITIALIZED:
         from strathmark.v3.domain.optimizer_kernel import load_bundled_kernel
 
-        _NATIVE_STANDARD_SAMPLER = load_bundled_kernel(required=sys.platform == "win32")
+        _NATIVE_STANDARD_SAMPLER = load_bundled_kernel(required=False)
         _NATIVE_STANDARD_SAMPLER_INITIALIZED = True
     if _NATIVE_STANDARD_SAMPLER is None:
         return None

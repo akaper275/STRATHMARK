@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import sys
 from dataclasses import InitVar, dataclass, field
 from decimal import ROUND_HALF_EVEN, Decimal, localcontext
 from enum import Enum
@@ -473,7 +472,7 @@ def _sample_standard_linear_pool(
     if not _NATIVE_LINEAR_POOL_SAMPLER_INITIALIZED:
         from strathmark.v3.domain.optimizer_kernel import load_bundled_kernel
 
-        _NATIVE_LINEAR_POOL_SAMPLER = load_bundled_kernel(required=sys.platform == "win32")
+        _NATIVE_LINEAR_POOL_SAMPLER = load_bundled_kernel(required=False)
         _NATIVE_LINEAR_POOL_SAMPLER_INITIALIZED = True
     if _NATIVE_LINEAR_POOL_SAMPLER is None:
         return None

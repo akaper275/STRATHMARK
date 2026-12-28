@@ -543,14 +543,17 @@ class NativeKernelContext:
         self.close()
 
 
-def bundled_kernel_identity() -> dict[str, Any]:
+def bundled_kernel_identity(*, require_binary: bool = False) -> dict[str, Any]:
     identity = _read_and_verify_manifest(_NATIVE_ROOT / _MANIFEST_NAME)
     source = _NATIVE_ROOT / "optimizer_kernel.rs"
     binary = _NATIVE_ROOT / _BINARY_NAME
     if _file_sha256(source) != identity["source_sha256"]:
         raise KernelIntegrityError("native optimizer kernel source digest mismatch")
-    if _file_sha256(binary) != identity["binary_sha256"]:
-        raise KernelIntegrityError("native optimizer kernel binary digest mismatch")
+    if binary.is_file():
+        if _file_sha256(binary) != identity["binary_sha256"]:
+            raise KernelIntegrityError("native optimizer kernel binary digest mismatch")
+    elif require_binary:
+        raise KernelIntegrityError("native optimizer kernel artifact is unreadable")
     return identity
 
 
