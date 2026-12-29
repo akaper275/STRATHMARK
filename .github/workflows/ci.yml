@@ -110,7 +110,7 @@ jobs:
         run: pip check
 
       - name: Verify distribution imports
-        run: python -c "import strathmark; import strathmark.v3"
+        run: python -c "import strathmark; assert 'v3' not in strathmark.__all__"
 
       - name: Verify native Windows storage permissions
         if: runner.os == 'Windows' && matrix.shard == 0

@@ -15,11 +15,18 @@ from pathlib import Path
 
 INSTALLED_SHADOW_SMOKE = textwrap.dedent(
     r"""
+    from importlib.metadata import distribution
+    import importlib.util
     import json
     import os
     import time
     from datetime import date, datetime, timezone
     from pathlib import Path
+
+    assert importlib.util.find_spec("strathmark.v3") is None
+    scripts = {ep.name for ep in distribution("strathmark").entry_points if ep.group == "console_scripts"}
+    assert "strathmark" in scripts
+    assert not any(name.startswith("strathmark-v3-") for name in scripts)
 
     consumer = "missoula:service:installed-smoke"
     actor = "missoula:operator:installed-smoke"
@@ -194,12 +201,17 @@ INSTALLED_SHADOW_SMOKE = textwrap.dedent(
 
 INSTALLED_CORE_SMOKE = textwrap.dedent(
     """
-    from importlib.metadata import version
+    from importlib.metadata import distribution, version
+    import importlib.util
 
     import strathmark
 
     assert strathmark is not None
     assert version("strathmark")
+    assert importlib.util.find_spec("strathmark.v3") is None
+    scripts = {ep.name for ep in distribution("strathmark").entry_points if ep.group == "console_scripts"}
+    assert "strathmark" in scripts
+    assert not any(name.startswith("strathmark-v3-") for name in scripts)
     print("installed distribution core import smoke OK")
     """
 )
@@ -269,8 +281,17 @@ def main(argv: list[str] | None = None) -> int:
         for name in names
     ):
         raise SystemExit("operator workbook or signing key must not enter a public release")
-    if args.kind == "wheel" and any(name.lower().endswith(".dll") for name in names):
-        raise SystemExit("native Windows .dll binaries must not enter a py3-none-any wheel")
+    if args.kind == "wheel":
+        if any(name.lower().endswith((".dll", ".rs")) for name in names):
+            raise SystemExit("native .dll or .rs files must not enter a default wheel")
+        if any(name == "strathmark/v3" or name.startswith("strathmark/v3/") for name in names):
+            raise SystemExit("experimental strathmark/v3 files must not enter a default wheel")
+        with zipfile.ZipFile(artifact_path) as archive:
+            ep_names = [n for n in names if n.endswith(".dist-info/entry_points.txt")]
+            if ep_names:
+                ep_text = archive.read(ep_names[0]).decode("utf-8")
+                if "strathmark-v3-" in ep_text:
+                    raise SystemExit("strathmark-v3-* entrypoints must not enter a default wheel")
     if args.all_extras:
         if args.kind != "wheel":
             raise SystemExit("--all-extras requires --kind wheel")

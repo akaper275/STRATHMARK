@@ -20,9 +20,9 @@ import zipfile
 from collections.abc import Mapping, Sequence
 from importlib.metadata import PackageNotFoundError, version
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
-try:
+if TYPE_CHECKING:
     from scripts.evidence_execution import (
         PROCESS_ENVIRONMENT_KEYS,
         git_environment,
@@ -30,14 +30,23 @@ try:
         trusted_git_argv,
     )
     from scripts.verify_toolchain import qualification_toolchain
-except ModuleNotFoundError:  # direct verifier script execution
-    from evidence_execution import (
-        PROCESS_ENVIRONMENT_KEYS,
-        git_environment,
-        require_clean_release_inputs,
-        trusted_git_argv,
-    )
-    from verify_toolchain import qualification_toolchain
+else:
+    try:
+        from scripts.evidence_execution import (
+            PROCESS_ENVIRONMENT_KEYS,
+            git_environment,
+            require_clean_release_inputs,
+            trusted_git_argv,
+        )
+        from scripts.verify_toolchain import qualification_toolchain
+    except ModuleNotFoundError:  # direct verifier script execution
+        from evidence_execution import (
+            PROCESS_ENVIRONMENT_KEYS,
+            git_environment,
+            require_clean_release_inputs,
+            trusted_git_argv,
+        )
+        from verify_toolchain import qualification_toolchain
 
 from strathmark.v3.application.cutover import REQUIRED_RELEASE_EVIDENCE
 from strathmark.v3.contracts.canonical import canonical_digest

@@ -95,8 +95,10 @@ def load_and_validate_workbook(
         {
             "time": "time_s",
             "time_seconds": "time_s",
+            "time_(seconds)": "time_s",
             "raw_time": "time_s",
             "size": "size_mm",
+            "size_(mm)": "size_mm",
             "diameter": "size_mm",
             "diameter_mm": "size_mm",
             "species_code": "species",
@@ -104,6 +106,7 @@ def load_and_validate_workbook(
             "competitorid": "competitor_id",
             "competitor": "competitor_id",
             "date": "result_date",
+            "date_(optional)": "result_date",
             "event_date": "result_date",
         },
     )
@@ -122,6 +125,7 @@ def load_and_validate_workbook(
             "janka_hardness": "janka_hard",
             "janka": "janka_hard",
             "specific_gravity": "spec_gravity",
+            "speciesid": "species_id",
             "speciescode": "species",
             "species_code": "species",
         },
@@ -155,10 +159,13 @@ def load_and_validate_workbook(
 
     # Drop rows with missing required fields
     initial_count = len(results_df)
+    if "time_s" in results_df.columns:
+        results_df["time_s"] = pd.to_numeric(results_df["time_s"], errors="coerce")
     for col in ["competitor_id", "event", "time_s", "size_mm"]:
         if col in results_df.columns:
             results_df = results_df.dropna(subset=[col])
-    results_df = results_df[results_df.get("time_s", pd.Series([1.0])) > 0]
+    if "time_s" in results_df.columns:
+        results_df = results_df[results_df["time_s"] > 0]
     dropped = initial_count - len(results_df)
     if dropped > 0:
         warnings.append(f"Results: dropped {dropped} rows with missing required fields.")
@@ -216,9 +223,13 @@ def check_referential_integrity(
                 }
             )
 
-    # Species codes in Results must exist in Wood
-    if "species" in results_df.columns and "species" in wood_df.columns:
-        valid_species = set(wood_df["species"].astype(str).str.strip().str.lower())
+    # Species codes in Results must exist in Wood (preferring species_id / speciesID)
+    wood_species_col = next(
+        (col for col in ("species_id", "speciesid", "species") if col in wood_df.columns),
+        None,
+    )
+    if "species" in results_df.columns and wood_species_col is not None:
+        valid_species = set(wood_df[wood_species_col].astype(str).str.strip().str.lower())
         result_species = results_df["species"].astype(str).str.strip().str.lower()
         orphaned_mask = ~result_species.isin(valid_species)
         if orphaned_mask.any():

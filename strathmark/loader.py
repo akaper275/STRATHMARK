@@ -69,6 +69,10 @@ def _validate_results(df: pd.DataFrame) -> pd.DataFrame:
             f"(found: {bad_events.unique().tolist()}). Event codes must be uppercase (e.g. 'SB', 'UH')."
         )
 
+    # Normalize "Date (optional)" -> "Date" when "Date" is not already present
+    if "Date (optional)" in df.columns and "Date" not in df.columns:
+        df = df.rename(columns={"Date (optional)": "Date"})
+
     # Date column: must be datetime/date — detect year-only integers
     if "Date" in df.columns:
         date_col = df["Date"].dropna()
@@ -177,7 +181,12 @@ def load_results_for_competitor(
     mask = results_df["CompetitorID"].astype(str) == str(competitor_id)
     subset = results_df[mask].copy()
 
-    if "Date" in subset.columns:
-        subset = subset.sort_values("Date", ascending=True, na_position="last")
+    date_col = (
+        "Date"
+        if "Date" in subset.columns
+        else ("Date (optional)" if "Date (optional)" in subset.columns else None)
+    )
+    if date_col is not None:
+        subset = subset.sort_values(date_col, ascending=True, na_position="last")
 
     return subset.reset_index(drop=True)

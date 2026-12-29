@@ -16,6 +16,7 @@ from strathmark.v3.domain.optimizer import (
     canonical_rounded_sheet,
     evaluate_sheet,
     implementation_artifact_digest,
+    implementation_metadata_digest,
     optimize_field,
 )
 
@@ -328,6 +329,8 @@ def test_checked_in_windows_capacity_manifest_binds_artifact_and_worst_radius() 
     assert manifest["manifest_digest"] == canonical_digest(body)
     assert field_manifest["manifest_digest"] == canonical_digest(field_body)
     assert manifest["implementation_artifact_digest"] == implementation_artifact_digest()
+    assert manifest["implementation_metadata_digest"] == implementation_metadata_digest()
+    assert "read_bytes" not in Path("strathmark/v3/domain/optimizer.py").read_text("utf-8")
     assert manifest["policy_digest"] == DEFAULT_OPTIMIZER_POLICY.digest
     assert manifest["policy"] == DEFAULT_OPTIMIZER_POLICY.to_dict()
     gate = manifest["capacity_gate"]

@@ -89,7 +89,7 @@ def _marker_applies(marker: str) -> bool:
 
 
 def locked_hashes(path: Path) -> dict[tuple[str, str], set[str]]:
-    result = {}
+    result: dict[tuple[str, str], set[str]] = {}
     for requirement in _bytes(path, 2 * 1024 * 1024).decode().replace("\\\n", " ").splitlines():
         requirement = requirement.strip()
         if not requirement or requirement.startswith("#"):
@@ -116,7 +116,7 @@ def verify_toolchain(
     allowed = locked_hashes(lock)
     artifacts = {}
     installed_files = {}
-    packages = set()
+    packages: set[tuple[str, str]] = set()
     expected_paths: set[Path] = set()
     package_roots: set[Path] = set()
     for path in sorted(wheelhouse.glob("*.whl")):
@@ -154,11 +154,13 @@ def verify_toolchain(
                         continue
                     relative = PurePosixPath(*relative.parts[2:])
                 expected = hashlib.sha256(archive.read(member)).hexdigest()
-                installed_path = Path(distribution.locate_file(str(relative)))
+                installed_path = Path(str(distribution.locate_file(str(relative))))
                 actual = hashlib.sha256(_bytes(installed_path)).hexdigest()
                 expected_paths.add(installed_path.absolute())
                 if not relative.parts[0].endswith(".dist-info"):
-                    package_roots.add(Path(distribution.locate_file(relative.parts[0])).absolute())
+                    package_roots.add(
+                        Path(str(distribution.locate_file(relative.parts[0]))).absolute()
+                    )
                 if actual != expected:
                     raise ValueError(f"installed toolchain bytes differ: {identity[0]}/{relative}")
                 installed_files[f"{identity[0]}/{relative}"] = actual
@@ -199,7 +201,7 @@ def verify_toolchain(
         ).hexdigest()
         if installed
         else None,
-        "python_sha256": hashlib.sha256(_bytes(Path(os.sys.executable).resolve())).hexdigest(),
+        "python_sha256": hashlib.sha256(_bytes(Path(sys.executable).resolve())).hexdigest(),
     }
 
 

@@ -73,13 +73,21 @@ def build_golden(*, artifact_path: str | Path, db_path: str | Path) -> dict[str,
             {
                 "competitor_id": result.competitor_id,
                 "median_seconds": result.predicted_time,
-                "interval": {
-                    "lower": result.interval.lower,
-                    "upper": result.interval.upper,
-                    "coverage": result.interval.nominal_coverage,
-                    "state": result.interval.calibration_state,
-                    "scope": result.interval.scope,
-                },
+                "interval": (
+                    lambda interval: {
+                        "lower": interval.lower,
+                        "upper": interval.upper,
+                        "coverage": interval.nominal_coverage,
+                        "state": interval.calibration_state,
+                        "scope": interval.scope,
+                    }
+                )(
+                    result.interval
+                    if result.interval is not None
+                    else (_ for _ in ()).throw(
+                        RuntimeError("expected non-null prediction interval")
+                    )
+                ),
                 "source": result.provenance["prediction_source"],
                 "warnings": result.warnings,
             }

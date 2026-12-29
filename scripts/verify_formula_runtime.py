@@ -12,11 +12,15 @@ import stat
 import subprocess
 from functools import lru_cache
 from pathlib import Path
+from typing import TYPE_CHECKING
 
-try:
+if TYPE_CHECKING:
     from scripts.verify_toolchain import _bytes
-except ModuleNotFoundError:  # direct script execution
-    from verify_toolchain import _bytes
+else:
+    try:
+        from scripts.verify_toolchain import _bytes
+    except ModuleNotFoundError:  # direct script execution
+        from verify_toolchain import _bytes
 
 ROOT = Path(__file__).resolve().parents[1]
 SCHEMA = "strathmark-formula-toolchain-v1"

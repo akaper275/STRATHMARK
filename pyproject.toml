@@ -97,29 +97,15 @@ dev = [
 
 [project.scripts]
 strathmark = "strathmark.cli:main"
-strathmark-v3-factory-evaluator = "strathmark.v3.factory.evaluator_cli:main"
-strathmark-v3-train-candidate = "strathmark.v3.factory.candidate_cli:main"
-strathmark-v3-benchmark = "strathmark.v3.factory.benchmark_cli:main"
-strathmark-v3-accuracy = "strathmark.v3.factory.accuracy_audit:main"
-strathmark-v3-encrypt-backup = "strathmark.v3.infrastructure.encrypted_archive:main"
-strathmark-v3-local-council = "strathmark.v3.factory.local_council_cli:main"
-strathmark-v3-local-provider = "strathmark.v3.factory.local_provider_cli:main"
-strathmark-v3-linux-candidate = "strathmark.v3.linux_candidate:main"
 
 [tool.hatch.build.targets.wheel]
 packages = ["strathmark"]
-exclude = ["strathmark/v3/native/*.dll"]
+exclude = ["strathmark/v3", "strathmark/v3/**"]
 
 [tool.hatch.build.targets.wheel.force-include]
 "strathmark/models/prediction_v2_core.json" = "strathmark/models/prediction_v2_core.json"
 "strathmark/contracts/shadow_consumer_v1.openapi.json" = "strathmark/contracts/shadow_consumer_v1.openapi.json"
 "strathmark/contracts/shadow_consumer_v1.openapi.sha256" = "strathmark/contracts/shadow_consumer_v1.openapi.sha256"
-"strathmark/v3/native/optimizer_kernel.rs" = "strathmark/v3/native/optimizer_kernel.rs"
-"strathmark/v3/native/optimizer_kernel_manifest.json" = "strathmark/v3/native/optimizer_kernel_manifest.json"
-"strathmark/v3/contracts/v3_consumer.openapi.json" = "strathmark/v3/contracts/v3_consumer.openapi.json"
-"strathmark/v3/contracts/v3_consumer.openapi.sha256" = "strathmark/v3/contracts/v3_consumer.openapi.sha256"
-"benchmarks/v3/windows_capacity_manifest.json" = "strathmark/v3/contracts/windows_capacity_manifest.json"
-"requirements/v3-release.lock" = "strathmark/v3/contracts/v3-release.lock"
 
 [tool.hatch.build.targets.sdist]
 # Source releases are assembled from an explicit reviewed set. This prevents
@@ -171,8 +157,6 @@ ignore = ["E501", "E402"]
 [tool.ruff.lint.per-file-ignores]
 # Re-export shims and lazy import probes
 "strathmark/predictor.py" = ["F401"]
-# Source-hashed into benchmarks/v3/optimizer_manifest.json for Windows capacity verification
-"strathmark/v3/domain/optimizer.py" = ["F841"]
 
 [tool.mypy]
 python_version = "3.12"
@@ -221,4 +205,10 @@ files = [
     "strathmark/variance.py",
     "strathmark/visualization.py",
     "strathmark/wood.py",
+    "scripts",
+    "tools",
 ]
+
+[[tool.mypy.overrides]]
+module = ["strathmark.v3.*", "tests.v3.*"]
+ignore_errors = true

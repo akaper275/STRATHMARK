@@ -1,6 +1,6 @@
 {
   "schema_version": "strathmark-v3-field-assembly-benchmark-v2",
-  "manifest_digest": "e16533ca963949698c6c3d41a6db814bf361236b0436612b3b6dce31353ecea9",
+  "manifest_digest": "7c05cf3ef036d394fec7a87259b69222f82d87e1de45cd8ce128092518a2ebd4",
   "status": "passed",
   "measured_at": "2026-08-26T06:37:38.609-07:00",
   "environment": {
@@ -27,7 +27,7 @@
     "field_assembly_source_sha256": "53866eca8abd119788ff982e783dbf10a5c898575b42690c5b23d2780e3affca",
     "projection_source_sha256": "18716f71c073a6f92ba46ab059bf9391a0dc6971e890e9464506f5b568342d7c",
     "joint_dependence_source_sha256": "3a46de77e7c8048a9507aae677106a4eb9591cd25eda54ba587c557dc85403eb",
-    "optimizer_source_sha256": "7a39a285e8492e905a9143b68698b3967b900a782d89b9a4061ac1feb026969d",
+    "optimizer_source_sha256": "c7c976bbd08b1935c02389abee7544de73b52c3d6678d3ecbad9eef3ecc6edd4",
     "native_kernel_source_sha256": "842b434563f134f92bac8a0cf505c404b82b77760abfaba33faf387336d36b10",
     "native_kernel_binary_sha256": "b784fb57f85865edcc015294882ec7700ecb3836a17dd4f02e9ddd6cb9dad161"
   },

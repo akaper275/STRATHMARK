@@ -15,7 +15,7 @@ import math
 import sys
 from datetime import date
 from pathlib import Path
-from typing import Any, Mapping
+from typing import Any, Mapping, cast
 
 import numpy as np
 import pandas as pd
@@ -296,8 +296,8 @@ def open_locked_test_once(
         "locked_median_absolute_error_seconds": float(core.metrics["median_absolute_error"]),
         "incumbent_mae_seconds": float(incumbent.metrics["mae"]),
         "incumbent_rmse_seconds": float(incumbent.metrics["rmse"]),
-        "mae_relative_improvement": float(gate["mae_relative_improvement"]),
-        "rmse_relative_worsening": float(gate["rmse_relative_worsening"]),
+        "mae_relative_improvement": float(cast(float, gate["mae_relative_improvement"])),
+        "rmse_relative_worsening": float(cast(float, gate["rmse_relative_worsening"])),
     }
     final_model = PredictionV2Model.fit(
         evidence,
@@ -441,8 +441,8 @@ def verify_release(
             else None
         ),
     }
-    for name, expected in artifact_metadata.items():
-        if artifact_record.get(name) != expected:
+    for name, expected_value in artifact_metadata.items():
+        if artifact_record.get(name) != expected_value:
             raise ValueError(f"packaged artifact metadata {name} is inconsistent")
     if artifact_record.get("bytes") != len(raw):
         raise ValueError("packaged artifact byte count is inconsistent")

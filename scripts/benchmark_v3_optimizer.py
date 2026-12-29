@@ -23,8 +23,8 @@ from strathmark.v3.domain.optimizer import (
     NUMPY_DEPENDENCY_VERSION,
     OptimizationCompetitor,
     OptimizationField,
-    _source_sha256,
     implementation_artifact_digest,
+    implementation_metadata_digest,
     optimize_field,
 )
 
@@ -107,7 +107,7 @@ def main() -> int:
         "measured_at": datetime.now().astimezone().isoformat(timespec="milliseconds"),
         "algorithm": DEFAULT_OPTIMIZER_POLICY.version,
         "implementation_artifact_digest": implementation_artifact_digest(),
-        "source_sha256": _source_sha256(),
+        "implementation_metadata_digest": implementation_metadata_digest(),
         "numpy_version": NUMPY_DEPENDENCY_VERSION,
         "policy_digest": DEFAULT_OPTIMIZER_POLICY.digest,
         "policy": DEFAULT_OPTIMIZER_POLICY.to_dict(),
@@ -324,10 +324,11 @@ def _process_rss_bytes() -> int:
 
     counters = ProcessMemoryCounters()
     counters.cb = ctypes.sizeof(counters)
-    get_current_process = ctypes.windll.kernel32.GetCurrentProcess
+    windll = getattr(ctypes, "windll")
+    get_current_process = windll.kernel32.GetCurrentProcess
     get_current_process.restype = ctypes.c_void_p
     process = get_current_process()
-    get_process_memory_info = ctypes.windll.psapi.GetProcessMemoryInfo
+    get_process_memory_info = windll.psapi.GetProcessMemoryInfo
     get_process_memory_info.argtypes = (
         ctypes.c_void_p,
         ctypes.POINTER(ProcessMemoryCounters),
@@ -355,7 +356,8 @@ def _physical_memory_bytes() -> int:
 
     status = MemoryStatus()
     status.dwLength = ctypes.sizeof(status)
-    if not ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(status)):
+    windll = getattr(ctypes, "windll")
+    if not windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(status)):
         raise OSError("Windows could not report physical memory")
     return int(status.ullTotalPhys)
 

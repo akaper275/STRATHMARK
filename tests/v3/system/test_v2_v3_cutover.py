@@ -2,6 +2,8 @@ from __future__ import annotations
 
 import json
 from dataclasses import replace
+from hashlib import sha256
+from pathlib import Path
 
 import pytest
 
@@ -544,6 +546,10 @@ def test_windows_capacity_manifest_is_complete_pinned_and_inside_hard_budgets() 
     assert verified["candidate_tier"] == "rehearsal"
     assert verified["measured"]["field_assembly_p99_ms"] < 2_000
     assert verified["measured"]["critical_restart_worst_ms"] <= 5_000
+    assert (
+        verified["artifact_pins"]["field_assembly_manifest_sha256"]
+        == sha256(Path("benchmarks/v3/field_assembly_manifest.json").read_bytes()).hexdigest()
+    )
 
     with pytest.raises(ValueError, match="stress"):
         verify_windows_capacity_manifest(

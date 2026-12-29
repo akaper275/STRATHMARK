@@ -174,6 +174,36 @@ class TestValidateResults:
         result = _validate_results(df)
         assert pd.api.types.is_datetime64_any_dtype(result["Date"])
 
+    def test_date_optional_column_normalized_and_coerced(self):
+        df = pd.DataFrame(
+            {
+                "CompetitorID": ["C001"],
+                "Event": ["SB"],
+                "Time (seconds)": [30.0],
+                "Size (mm)": [300],
+                "Species Code": ["S01"],
+                "Date (optional)": ["2024-06-15"],
+            }
+        )
+        result = _validate_results(df)
+        assert "Date" in result.columns
+        assert "Date (optional)" not in result.columns
+        assert pd.api.types.is_datetime64_any_dtype(result["Date"])
+
+    def test_date_optional_year_only_raises(self):
+        df = pd.DataFrame(
+            {
+                "CompetitorID": ["C001"],
+                "Event": ["SB"],
+                "Time (seconds)": [30.0],
+                "Size (mm)": [300],
+                "Species Code": ["S01"],
+                "Date (optional)": [2024],
+            }
+        )
+        with pytest.raises(ValueError, match="year-only integers"):
+            _validate_results(df)
+
 
 # ---------------------------------------------------------------------------
 # load_results_for_competitor
@@ -240,3 +270,17 @@ class TestLoadResultsForCompetitor:
         )
         result = load_results_for_competitor(df, "C001")
         assert list(result.index) == [0, 1]
+
+    def test_sorted_by_date_optional_column(self):
+        """load_results_for_competitor should accept 'Date (optional)' directly too."""
+        df = pd.DataFrame(
+            {
+                "CompetitorID": ["C001", "C001", "C001"],
+                "Event": ["SB", "SB", "SB"],
+                "Time (seconds)": [30.0, 35.0, 32.0],
+                "Date (optional)": pd.to_datetime(["2024-03-01", "2024-01-01", "2024-02-01"]),
+            }
+        )
+        result = load_results_for_competitor(df, "C001")
+        dates = result["Date (optional)"].tolist()
+        assert dates == sorted(dates)

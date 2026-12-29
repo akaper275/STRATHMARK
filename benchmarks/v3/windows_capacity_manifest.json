@@ -51,7 +51,7 @@
     {"name": "disk_reserve", "method": "four_tier_admission_boundary", "result": "passed"}
   ],
   "artifact_pins": {
-    "field_assembly_manifest_sha256": "7eef35e701f797840b138fd1a28bb66ddffd8772582f4c3234b3e7bef4e95edb",
+    "field_assembly_manifest_sha256": "185e3f5e101a6e56b6a42cd8f3a66cba41ae0b23d4869668c69e6eccca1897c6",
     "rolling_restart_manifest_sha256": "179f94cfa511be3c5252c53ca2783456334a4593b8d85e0b47ce9e00b4b4a0b4",
     "job_capacity_manifest_sha256": "af131df28d0ef26f0b9ea5b303ada25f47109b3e3c8cd1fc31f66c1df6ce669e"
   },

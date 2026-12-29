@@ -4,12 +4,13 @@ from __future__ import annotations
 
 import argparse
 import subprocess
+import sys
 from dataclasses import dataclass
 from pathlib import Path
 
-try:
+if sys.version_info >= (3, 11):
     import tomllib
-except ModuleNotFoundError:  # pragma: no cover - exercised by the Python 3.10 CI lane
+else:  # pragma: no cover - exercised by the Python 3.10 CI lane
     import tomli as tomllib
 
 

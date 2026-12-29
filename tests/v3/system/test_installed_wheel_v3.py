@@ -8,7 +8,9 @@ from pathlib import Path
 from scripts.verify_release_tag import tomllib
 
 
-def test_installed_wheel_contains_and_verifies_distinct_v3_contract(tmp_path: Path) -> None:
+def test_default_wheel_excludes_v3_and_source_verifies_distinct_v3_contract(
+    tmp_path: Path,
+) -> None:
     root = Path(__file__).resolve().parents[3]
     project_version = tomllib.loads((root / "pyproject.toml").read_text(encoding="utf-8"))[
         "project"
@@ -41,17 +43,11 @@ def test_installed_wheel_contains_and_verifies_distinct_v3_contract(tmp_path: Pa
             name for name in names if name.endswith(".dist-info/entry_points.txt")
         )
         entry_points = archive.read(entry_points_name).decode("utf-8")
-    assert not any(name.lower().endswith(".dll") for name in names)
-    assert "strathmark/v3/contracts/v3_consumer.openapi.json" in names
-    assert "strathmark/v3/contracts/v3_consumer.openapi.sha256" in names
-    assert "strathmark/v3/contracts/windows_capacity_manifest.json" in names
-    assert "strathmark/v3/contracts/v3_release_attestation.json" not in names
-    assert "strathmark/v3/contracts/v3-release.lock" in names
+    assert not any(name.lower().endswith((".dll", ".rs")) for name in names)
+    assert not any(name == "strathmark/v3" or name.startswith("strathmark/v3/") for name in names)
     assert "strathmark/contracts/shadow_consumer_v1.openapi.json" in names
-    assert "strathmark/v3/factory/evaluator_cli.py" in names
-    assert (
-        "strathmark-v3-factory-evaluator = strathmark.v3.factory.evaluator_cli:main" in entry_points
-    )
+    assert "strathmark = strathmark.cli:main" in entry_points
+    assert "strathmark-v3-" not in entry_points
 
     installed_root = tmp_path / "installed"
     installation = subprocess.run(
@@ -74,12 +70,55 @@ def test_installed_wheel_contains_and_verifies_distinct_v3_contract(tmp_path: Pa
     )
     assert installation.returncode == 0, installation.stdout + installation.stderr
 
-    probe = r"""
+    wheel_probe = r"""
+import importlib.util
+import sys
+sys.path.insert(0, sys.argv[1])
+from importlib.metadata import distribution, version
+from pathlib import Path
+import strathmark
+from strathmark.consumer_contract import (
+    EXPECTED_SHADOW_CONSUMER_PATHS,
+    load_shadow_consumer_contract,
+)
+
+assert strathmark.__version__ == sys.argv[2]
+assert version("strathmark") == sys.argv[2]
+assert Path(strathmark.__file__).resolve().is_relative_to(Path(sys.argv[1]).resolve())
+assert importlib.util.find_spec("strathmark.v3") is None
+console_scripts = {
+    item.name: item.value
+    for item in distribution("strathmark").entry_points
+    if item.group == "console_scripts"
+}
+assert console_scripts == {"strathmark": "strathmark.cli:main"}
+assert set(load_shadow_consumer_contract()["paths"]) == EXPECTED_SHADOW_CONSUMER_PATHS
+print("installed-default-wheel-ok")
+"""
+    installed = subprocess.run(
+        [
+            sys.executable,
+            "-I",
+            "-c",
+            wheel_probe,
+            str(installed_root),
+            project_version,
+        ],
+        cwd=tmp_path,
+        capture_output=True,
+        text=True,
+        timeout=60,
+        check=False,
+    )
+    assert installed.returncode == 0, installed.stdout + installed.stderr
+    assert installed.stdout.strip() == "installed-default-wheel-ok"
+
+    source_probe = r"""
 import sys
 sys.path.insert(0, sys.argv[1])
 from pathlib import Path
 from strathmark.private_storage import private_directory
-# The caller owns this fresh pytest fixture, including all installed probe data.
+# The caller owns this fresh pytest fixture, including all probe data.
 private_directory(Path.cwd())
 from strathmark.consumer_contract import load_shadow_consumer_contract
 from strathmark.v3 import composition as v3_composition
@@ -100,10 +139,9 @@ from strathmark.v3.application.operations import (
     RoundStage,
     verify_race_day_replay,
 )
-from importlib.resources import files
 import json
 import re
-from importlib.metadata import distribution, version
+from importlib.metadata import version
 import strathmark
 v3 = load_v3_consumer_contract()
 assert strathmark.__version__ == sys.argv[3]
@@ -111,15 +149,6 @@ assert Path(strathmark.__file__).resolve().is_relative_to(Path(sys.argv[1]).reso
 assert v3_optimizer.OPTIMIZER_IMPLEMENTATION_DIGEST
 assert v3_composition is not None
 assert v3_linux_lifecycle is not None
-assert version("strathmark") == sys.argv[3]
-console_scripts = {
-    item.name: item.value
-    for item in distribution("strathmark").entry_points
-    if item.group == "console_scripts"
-}
-assert console_scripts["strathmark-v3-factory-evaluator"] == (
-    "strathmark.v3.factory.evaluator_cli:main"
-)
 assert set(v3["paths"]) == EXPECTED_V3_CONSUMER_PATHS
 assert all(path.startswith("/v3/") for path in v3["paths"])
 assert len(v3_consumer_contract_digest()) == 64
@@ -138,10 +167,10 @@ registry.bootstrap_offline(
 app = create_v3_app(gateway=object(), credentials=registry)
 assert app.openapi() == v3
 capacity = json.loads(
-    files("strathmark.v3.contracts").joinpath("windows_capacity_manifest.json").read_text("utf-8")
+    (Path(sys.argv[1]) / "benchmarks/v3/windows_capacity_manifest.json").read_text("utf-8")
 )
 assert verify_windows_capacity_manifest(capacity)["candidate_tier"] == "rehearsal"
-lock_lines = files("strathmark.v3.contracts").joinpath("v3-release.lock").read_text("utf-8").splitlines()
+lock_lines = (Path(sys.argv[1]) / "requirements/v3-release.lock").read_text("utf-8").splitlines()
 assert "cryptography==50.0.2" in lock_lines
 assert "fastapi==0.142.2" in lock_lines
 for locked in lock_lines:
@@ -175,16 +204,16 @@ report = verify_race_day_replay((
     field("field:g", RoundStage.GRAND_FINAL, 5, ("c:e", "c:g"), "c:g", 1800000, 300000),
 ))
 assert report.field_count == 6
-print("installed-v3-contract-ok")
+print("source-v3-contract-ok")
 """
-    installed = subprocess.run(
+    source_run = subprocess.run(
         [
             sys.executable,
             "-I",
             "-c",
-            probe,
-            str(installed_root),
-            str(tmp_path / "installed-smoke.sqlite3"),
+            source_probe,
+            str(root),
+            str(tmp_path / "source-smoke.sqlite3"),
             project_version,
         ],
         cwd=tmp_path,
@@ -193,5 +222,5 @@ print("installed-v3-contract-ok")
         timeout=60,
         check=False,
     )
-    assert installed.returncode == 0, installed.stdout + installed.stderr
-    assert installed.stdout.strip() == "installed-v3-contract-ok"
+    assert source_run.returncode == 0, source_run.stdout + source_run.stderr
+    assert source_run.stdout.strip() == "source-v3-contract-ok"
