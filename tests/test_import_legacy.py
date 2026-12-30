@@ -121,3 +121,30 @@ def test_import_legacy_dry_run_exits_zero_on_woodchopping_clean() -> None:
     assert completed.returncode == 0, completed.stdout + completed.stderr
     assert "REFERENTIAL INTEGRITY ISSUES" not in completed.stdout
     assert "DRY RUN complete" in completed.stderr
+
+
+def test_load_and_validate_workbook_mixed_year_and_iso_dates_preserves_iso(
+    tmp_path: Path,
+) -> None:
+    workbook = _write_workbook(
+        tmp_path / "mixed_dates.xlsx",
+        wood=pd.DataFrame({"species": ["pine"], "speciesID": ["S01"], "janka_hard": [380]}),
+        competitor=pd.DataFrame({"CompetitorID": ["C001"], "Name": ["Competitor C001"]}),
+        results=pd.DataFrame(
+            {
+                "CompetitorID": ["C001", "C001", "C001"],
+                "Event": ["SB", "UH", "SB"],
+                "Time (seconds)": [25.0, 30.0, 28.0],
+                "Size (mm)": [300, 325, 300],
+                "Species Code": ["S01", "S01", "S01"],
+                "Date (optional)": ["2024", "2023-05-14", None],
+            }
+        ),
+    )
+
+    _, _, results_df, warnings = import_legacy.load_and_validate_workbook(str(workbook))
+
+    assert results_df["result_date"].iloc[0] == pd.Timestamp("2024-01-01")
+    assert results_df["result_date"].iloc[1] == pd.Timestamp("2023-05-14")
+    assert pd.isna(results_df["result_date"].iloc[2])
+    assert any("1 rows have unparseable dates" in w for w in warnings)

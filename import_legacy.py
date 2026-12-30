@@ -150,7 +150,9 @@ def load_and_validate_workbook(
 
     # Parse dates
     if "result_date" in results_df.columns:
-        results_df["result_date"] = pd.to_datetime(results_df["result_date"], errors="coerce")
+        results_df["result_date"] = pd.to_datetime(
+            results_df["result_date"], format="mixed", errors="coerce"
+        )
         n_bad_dates = results_df["result_date"].isna().sum()
         if n_bad_dates > 0:
             warnings.append(

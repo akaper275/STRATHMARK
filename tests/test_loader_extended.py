@@ -204,6 +204,50 @@ class TestValidateResults:
         with pytest.raises(ValueError, match="year-only integers"):
             _validate_results(df)
 
+    def test_year_only_string_date_raises(self):
+        df = pd.DataFrame(
+            {
+                "CompetitorID": ["C001", "C001"],
+                "Event": ["SB", "UH"],
+                "Time (seconds)": [30.0, 35.0],
+                "Size (mm)": [300, 325],
+                "Species Code": ["S01", "S01"],
+                "Date": ["2024", "2023-05-14"],
+            }
+        )
+        with pytest.raises(ValueError, match="year-only strings"):
+            _validate_results(df)
+
+    def test_date_optional_year_only_string_raises(self):
+        df = pd.DataFrame(
+            {
+                "CompetitorID": ["C001", "C001"],
+                "Event": ["SB", "UH"],
+                "Time (seconds)": [30.0, 35.0],
+                "Size (mm)": [300, 325],
+                "Species Code": ["S01", "S01"],
+                "Date (optional)": [" 2024 ", "2023-05-14"],
+            }
+        )
+        with pytest.raises(ValueError, match="year-only strings"):
+            _validate_results(df)
+
+    def test_mixed_date_formats_preserved(self):
+        df = pd.DataFrame(
+            {
+                "CompetitorID": ["C001", "C001", "C001"],
+                "Event": ["SB", "UH", "SB"],
+                "Time (seconds)": [30.0, 35.0, 32.0],
+                "Size (mm)": [300, 325, 300],
+                "Species Code": ["S01", "S01", "S01"],
+                "Date (optional)": ["01/15/2024", "2023-05-14", None],
+            }
+        )
+        result = _validate_results(df)
+        assert result["Date"].iloc[0] == pd.Timestamp("2024-01-15")
+        assert result["Date"].iloc[1] == pd.Timestamp("2023-05-14")
+        assert pd.isna(result["Date"].iloc[2])
+
 
 # ---------------------------------------------------------------------------
 # load_results_for_competitor
@@ -284,3 +328,32 @@ class TestLoadResultsForCompetitor:
         result = load_results_for_competitor(df, "C001")
         dates = result["Date (optional)"].tolist()
         assert dates == sorted(dates)
+
+    def test_mixed_timestamp_and_string_dates_sort_chronologically(self):
+        df = pd.DataFrame(
+            {
+                "CompetitorID": ["C001", "C001", "C001"],
+                "Event": ["SB", "SB", "SB"],
+                "Time (seconds)": [30.0, 35.0, 32.0],
+                "Date (optional)": [pd.Timestamp("2024-03-01"), "2024-01-01", None],
+            }
+        )
+        result = load_results_for_competitor(df, "C001")
+        assert result["Time (seconds)"].tolist() == [35.0, 30.0, 32.0]
+        assert result["Date (optional)"].iloc[0] == "2024-01-01"
+        assert result["Date (optional)"].iloc[1] == pd.Timestamp("2024-03-01")
+        assert pd.isna(result["Date (optional)"].iloc[2])
+
+    def test_unvalidated_empty_and_unparseable_strings_sort_last(self):
+        df = pd.DataFrame(
+            {
+                "CompetitorID": ["C001", "C001", "C001", "C001", "C001"],
+                "Event": ["SB", "SB", "SB", "SB", "SB"],
+                "Time (seconds)": [10.0, 20.0, 30.0, 40.0, 50.0],
+                "Date (optional)": ["", "2023-05-14", "2024", "not-a-date", None],
+            }
+        )
+        result = load_results_for_competitor(df, "C001")
+        assert result["Date (optional)"].iloc[:2].tolist() == ["2023-05-14", "2024"]
+        assert result["Time (seconds)"].iloc[:2].tolist() == [20.0, 30.0]
+        assert set(result["Time (seconds)"].iloc[2:].tolist()) == {10.0, 40.0, 50.0}
