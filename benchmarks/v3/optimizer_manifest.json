@@ -1,11 +1,11 @@
 {
   "schema_version": "strathmark-v3-optimizer-manifest-v2",
-  "manifest_digest": "323864d7ed65062021d3f1df93ac60b59bb38b3a1c96808fca2eb93908fd3118",
+  "manifest_digest": "e88d85bc2fa8e2adb09437b1a45c029f939ed5e136fa44e388e1c320b53aba4d",
   "status": "passed",
   "measured_at": "2026-08-25T09:26:37.198-07:00",
   "algorithm": "fairness-frontier-v1",
-  "implementation_artifact_digest": "d554e6a3a3f90fdafca27639bb435a656e0ab9ca926deb104a938cf120593141",
-  "source_sha256": "7a39a285e8492e905a9143b68698b3967b900a782d89b9a4061ac1feb026969d",
+  "implementation_artifact_digest": "a74e1d149d9f82c45f71065e9773fd9f0e25e047ba7cf5159c792246f0f1c84e",
+  "implementation_metadata_digest": "dc3c689d0f945707ffe64ee003f12f958fb912ff9e303bb8914f04cb14a98678",
   "numpy_version": "2.3.5",
   "policy_digest": "ceed771ec912df08d24a7372ddfa0312c8b3641d24e6824b12fddc6add148c32",
   "policy": {
@@ -37,8 +37,8 @@
     "rss_delta_limit_mib": 256,
     "field_assembly_p99_limit_ms": 2000,
     "field_assembly_p99_ms": 1853.092,
-    "field_assembly_manifest_digest": "f938fb600ffc79f0f8574ab5cfbc73181de1b2c2ac17a227d6913f5ef4f6d291",
-    "field_assembly_artifact_identity_digest": "33c10069f298ff3c887df21a81f45b8f8bbb1e2ac83b7137119f44869425c25e"
+    "field_assembly_manifest_digest": "8fda6e237e5ba844990746bab36a5db00a8e12a353ee99d4f0a546014b617be9",
+    "field_assembly_artifact_identity_digest": "d14e51067f25d6dd4cf680a563bac98af7872d56816f27474f287bd56d6d8429"
   },
   "windows_capacity_fixtures": [
     {

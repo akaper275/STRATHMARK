@@ -18,7 +18,6 @@ from functools import wraps
 from hashlib import sha256
 from itertools import product
 from math import lcm
-from pathlib import Path
 from typing import TYPE_CHECKING, Any, Iterable, Mapping, Sequence, TypeAlias
 
 import numpy as np
@@ -177,9 +176,12 @@ class OptimizerPolicy:
 DEFAULT_OPTIMIZER_POLICY = OptimizerPolicy()
 
 
+OPTIMIZER_IMPLEMENTATION_SCHEMA = "strathmark-v3-optimizer-implementation-v1"
+
+
 def _implementation_artifact_value() -> dict[str, Any]:
     return {
-        "schema_version": "strathmark-v3-optimizer-implementation-v1",
+        "schema_version": OPTIMIZER_IMPLEMENTATION_SCHEMA,
         "algorithm": OPTIMIZER_VERSION,
         "policy": DEFAULT_OPTIMIZER_POLICY.to_dict(),
         "numeric_core": "numpy-integer-vector-with-sealed-rust-kernel-v1",
@@ -190,12 +192,26 @@ def _implementation_artifact_value() -> dict[str, Any]:
     }
 
 
-def _source_sha256() -> str:
-    return sha256(Path(__file__).read_bytes()).hexdigest()
+def implementation_metadata_digest() -> str:
+    return canonical_digest(
+        {
+            "schema_version": OPTIMIZER_IMPLEMENTATION_SCHEMA,
+            "algorithm": OPTIMIZER_VERSION,
+            "policy_digest": DEFAULT_OPTIMIZER_POLICY.digest,
+            "decimal_precision": OPTIMIZER_DECIMAL_PRECISION,
+            "max_entrants": MAX_OPTIMIZER_ENTRANTS,
+            "evaluation_batch_size": _EVALUATION_BATCH_SIZE,
+        }
+    )
 
 
 def implementation_artifact_digest() -> str:
-    return canonical_digest({**_implementation_artifact_value(), "source_sha256": _source_sha256()})
+    return canonical_digest(
+        {
+            **_implementation_artifact_value(),
+            "implementation_metadata_digest": implementation_metadata_digest(),
+        }
+    )
 
 
 OPTIMIZER_IMPLEMENTATION_DIGEST = implementation_artifact_digest()
@@ -1893,7 +1909,6 @@ def _evaluate_candidates_impl(
                 )
             )
         return {marks: objective for part in parts for marks, objective in part.items()}
-    expected = context.expected
     samples = context.samples
     result: dict[tuple[int, ...], ObjectiveVector] | dict[tuple[int, ...], _RawObjective] = {}
     # Keep each vectorized working set bounded while amortizing NumPy dispatch

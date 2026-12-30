@@ -10,6 +10,7 @@ import hashlib
 import sys
 from collections.abc import Sequence
 from pathlib import Path
+from typing import Any
 
 import pytest
 
@@ -31,7 +32,8 @@ class ShardSelection:
 
     @pytest.hookimpl(trylast=True)
     def pytest_collection_modifyitems(self, config, items) -> None:
-        selected, deselected = [], []
+        selected: list[Any] = []
+        deselected: list[Any] = []
         for item in items:
             destination = (
                 selected if shard_for_nodeid(item.nodeid, self.count) == self.index else deselected

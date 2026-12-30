@@ -73,8 +73,10 @@ def main(argv: list[str] | None = None) -> int:
             [
                 str(python),
                 "-c",
-                "import os; from importlib.metadata import version; "
-                "import strathmark; import strathmark.v3; "
+                "import importlib.util, os; from importlib.metadata import distribution, version; "
+                "import strathmark; "
+                "assert importlib.util.find_spec('strathmark.v3') is None; "
+                "assert not any(ep.name.startswith('strathmark-v3-') for ep in distribution('strathmark').entry_points); "
                 "assert version('strathmark') == strathmark.__version__ "
                 "== os.environ['EXPECTED_STRATHMARK_VERSION']",
             ],

@@ -15,22 +15,22 @@
   },
   "maximum_measured_result_to_ready_ms": 3414,
   "source_bindings": {
-    "scripts/benchmark_v3_result_to_ready.py": "b9aa446ba8802cbadb75df08c3787f6d871e43a3f53f6c9bfaf5f7a7ecb475ed",
-    "strathmark/v3/application/lifecycle.py": "c27ff5bcda8e4176b4b087c2721813a8c6f967be6bfe2659c97d6ae5419128b5",
+    "scripts/benchmark_v3_result_to_ready.py": "5bbb6e547546d0169a69a23105e686977799f2aacb42ae74eec5699a93d06118",
+    "strathmark/v3/application/lifecycle.py": "f9d3bbf0fc91a4720d73bd9eb94b8092e9e5acdd4c2f7eafe5060c8db205535e",
     "strathmark/v3/application/settlement.py": "d4c7cb47f9cbac2f1808a798bbaaa5c6a7d2dd2392f36bd7fe5851089d0dfe64",
-    "strathmark/v3/application/coordinator.py": "fc84f38cbc5fd72fe790bcbf92c8ff9a091c752c99d310e9e4743d2ce7cb6efb",
-    "strathmark/v3/application/pipeline_builder.py": "bbfcb9b83c7707f7d4acd9a4a11d7cdf5c27f075e7dac12cb7b80d279f0c2cd4",
-    "strathmark/v3/application/field_assembly.py": "ed9643bd09e144517d6a73f0f4f8d980bf94dc4e50c1c265dd32282f5bc9f357",
+    "strathmark/v3/application/coordinator.py": "bfd8b6cc5d243cb21697bcea5644af867f987435ce853a0b0f25573892b1c93e",
+    "strathmark/v3/application/pipeline_builder.py": "684ef1319223e435c85c45c036f11a8d47fe8122a753e1ab91637ef475b53479",
+    "strathmark/v3/application/field_assembly.py": "a6719b2b6df35dff35386c45d30028e895f0194cf91056e8f09a30edbe3c322b",
     "strathmark/v3/application/approval.py": "5134771842443d5ffe9ccf65a304a99a806cbe9fef0a13fa974bcd2e62ac5532",
-    "strathmark/v3/domain/optimizer.py": "7a39a285e8492e905a9143b68698b3967b900a782d89b9a4061ac1feb026969d",
-    "strathmark/v3/infrastructure/sqlite/event_store.py": "bfd1459eaf994e44b0fd7d2e7532b7664736e3a8bb28e706a62efa83a9461993",
-    "strathmark/v3/infrastructure/sqlite/jobs.py": "e9396161faa324cd248f0ca1843655ce6327af9383d041f3670ba8087718399b",
-    "strathmark/v3/infrastructure/sqlite/projections.py": "19dc388bb3012b9a7788ffaeade928a8ab4cf1544f84245ade54efa780311715",
-    "tests/v3/integration/test_field_receipts.py": "edb1fc485389ced4b1ea50386b27ca070f5abbcf3f0e09350324906abd4ea91a",
-    "tests/v3/integration/test_rolling_preparation.py": "2b688fa07521847a8c29fa0756364fb145e83f62804df8c4ca4004a20fd00fce",
+    "strathmark/v3/domain/optimizer.py": "c7c976bbd08b1935c02389abee7544de73b52c3d6678d3ecbad9eef3ecc6edd4",
+    "strathmark/v3/infrastructure/sqlite/event_store.py": "1b1b1f9f35219f5764c011341d439cf8fe6626645583249a72c8e904c23ea401",
+    "strathmark/v3/infrastructure/sqlite/jobs.py": "0c28b0c6c8bedb712fd976084355598a1427b50fa92d1228530c48b1b268f315",
+    "strathmark/v3/infrastructure/sqlite/projections.py": "891dbfb687396ad74d2cb8d41540f4c11636e05d7a4057e74f6f265b74ecdf25",
+    "tests/v3/integration/test_field_receipts.py": "e3b2d70dfb52f3ff23e50e5e88f87d3db15293cf522967b16c9f6910cbcc7ced",
+    "tests/v3/integration/test_rolling_preparation.py": "6904ac0c4e7c285ef28e5e9bcae54d05c3f13088252cbe0103932ae5a7980a40",
     "benchmarks/v3/job_capacity_manifest.json": "af131df28d0ef26f0b9ea5b303ada25f47109b3e3c8cd1fc31f66c1df6ce669e"
   },
-  "source_bindings_digest": "36fa841ab49799d755357c9e8236c8fa88499be9c059665cb7f1037c81a85d2d",
+  "source_bindings_digest": "71e3411bca1c9e52e1497ac1569a971c6af7c7b740b909becb8a0345001a3c47",
   "trials": [
     {
       "trial_ordinal": 1,
@@ -183,5 +183,5 @@
       "approval_row_digest": "407ea1c99eb12d667e4de0e6032fcdcf171f82d7e76f79e7e8c0252c95fe049e"
     }
   ],
-  "manifest_digest": "1917f1b78802be0bf3b31b3c9283f374090d58a402524052cfa205c6f501596d"
+  "manifest_digest": "06bb121ca354f1115dbd3db6226e510be3907b0a9a504b0f9ce267a822a4ce74"
 }

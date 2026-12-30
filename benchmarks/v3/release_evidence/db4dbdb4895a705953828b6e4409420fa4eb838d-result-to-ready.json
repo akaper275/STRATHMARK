@@ -22,7 +22,7 @@
     "strathmark/v3/application/pipeline_builder.py": "26be4a6a10895147c32eb0223b287c7cebcb27783c6d58ce509f595c5cf6e268",
     "strathmark/v3/application/field_assembly.py": "53866eca8abd119788ff982e783dbf10a5c898575b42690c5b23d2780e3affca",
     "strathmark/v3/application/approval.py": "5134771842443d5ffe9ccf65a304a99a806cbe9fef0a13fa974bcd2e62ac5532",
-    "strathmark/v3/domain/optimizer.py": "7a39a285e8492e905a9143b68698b3967b900a782d89b9a4061ac1feb026969d",
+    "strathmark/v3/domain/optimizer.py": "c7c976bbd08b1935c02389abee7544de73b52c3d6678d3ecbad9eef3ecc6edd4",
     "strathmark/v3/infrastructure/sqlite/event_store.py": "bfd1459eaf994e44b0fd7d2e7532b7664736e3a8bb28e706a62efa83a9461993",
     "strathmark/v3/infrastructure/sqlite/jobs.py": "e9396161faa324cd248f0ca1843655ce6327af9383d041f3670ba8087718399b",
     "strathmark/v3/infrastructure/sqlite/projections.py": "18716f71c073a6f92ba46ab059bf9391a0dc6971e890e9464506f5b568342d7c",
@@ -30,7 +30,7 @@
     "tests/v3/integration/test_rolling_preparation.py": "2b688fa07521847a8c29fa0756364fb145e83f62804df8c4ca4004a20fd00fce",
     "benchmarks/v3/job_capacity_manifest.json": "af131df28d0ef26f0b9ea5b303ada25f47109b3e3c8cd1fc31f66c1df6ce669e"
   },
-  "source_bindings_digest": "fa981fe2f41783773e9f8ee3e891fbe43da73314ec2c217315c2cb0b6036d520",
+  "source_bindings_digest": "01b44c65acee97140c2f9205bac2ba387623f9c2708ee28b67ab990326b9cbf7",
   "trials": [
     {
       "trial_ordinal": 1,
@@ -183,5 +183,5 @@
       "approval_row_digest": "d2d64c34c557629940df310f5f6447b4d9485238f005d08da7025a06fcd15471"
     }
   ],
-  "manifest_digest": "41ee301569b4ad19f25550922dd7a7d3f1fe99ef50b675a9c23743d18621fd71"
+  "manifest_digest": "ca2e342cab67c00d0ebdd375453fc6ad1c175ac08e75a2864987c5e8c03a4603"
 }

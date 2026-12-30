@@ -154,12 +154,17 @@ def publish_release(
         for artifact in [*artifacts, checksums]:
             if artifact.name not in present:
                 gh(["release", "upload", verified.source_tag, str(artifact), "--repo", repository])
-        validate_assets(gh(["api", endpoint]), expected, complete=True)
+        rechecked = gh(["api", endpoint])
+        if not isinstance(rechecked, dict):
+            raise ValueError("GitHub release lookup returned an unexpected payload")
+        validate_assets(rechecked, expected, complete=True)
         command = ["release", "edit", verified.source_tag, "--repo", repository, "--draft=false"]
         if prerelease:
             command.append("--latest=false")
         gh(command)
         published = gh(["api", endpoint])
+        if not isinstance(published, dict):
+            raise ValueError("GitHub release lookup returned an unexpected payload")
         if published["draft"]:
             raise ValueError("GitHub release remained a draft")
         validate_assets(published, expected, complete=True)

@@ -11,7 +11,7 @@ import shutil
 import sys
 from pathlib import Path
 from time import perf_counter_ns
-from typing import Any, Mapping
+from typing import Any, Mapping, cast
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
@@ -42,6 +42,7 @@ from strathmark.v3.application.field_assembly import (  # noqa: E402
     seal_field_capacity_authority,
 )
 from strathmark.v3.application.pipeline_builder import (  # noqa: E402
+    ManualActionRequirement,
     RollingCapabilityAuthority,
     RollingCurrentCard,
     RollingFieldBuildInputs,
@@ -49,7 +50,7 @@ from strathmark.v3.application.pipeline_builder import (  # noqa: E402
 )
 from strathmark.v3.application.settlement import SettlementCommand, SettlementService  # noqa: E402
 from strathmark.v3.contracts.canonical import canonical_digest  # noqa: E402
-from strathmark.v3.contracts.commands import CommandKind  # noqa: E402
+from strathmark.v3.contracts.commands import CommandKind, InlinePayload  # noqa: E402
 from strathmark.v3.contracts.events import AggregateKind, EventEnvelope, EventKind  # noqa: E402
 from strathmark.v3.contracts.forecasts import (  # noqa: E402
     AssessorForecast,
@@ -410,6 +411,8 @@ def _bootstrap_benchmark(database_path: Path, trial_ordinal: int) -> tuple[Any, 
     if row is None:
         raise RuntimeError("root weight event is missing")
     weight_event = EventEnvelope.from_dict(json.loads(str(row[0])))
+    if not isinstance(weight_event.command.payload, InlinePayload):
+        raise RuntimeError("root weight event payload must be inline")
     weight_payload = weight_event.command.payload.to_value()
     epoch, _ = lifecycle.freeze_round_epoch(
         heat_round,
@@ -562,7 +565,7 @@ def _run_trial(database_path: Path, trial_ordinal: int) -> dict[str, Any]:
         trust_store=store._trust_store,
     )
     coordinator = DurableRollingPreparationCoordinator(
-        repository, signer=store._signer, trust_store=store._trust_store
+        cast(Any, repository), signer=store._signer, trust_store=store._trust_store
     )
     council = _council_manifest(store._signer, bundle_digest=heat.bundle_digest)
     coordinator.install_council_authority(council, installed_at="2026-08-25T18:00:00.250Z")
@@ -675,7 +678,7 @@ def _run_trial(database_path: Path, trial_ordinal: int) -> dict[str, Any]:
 
     started = perf_counter_ns()
     epoch_events = (events.event_at(epoch_result.first_global_sequence),)
-    plan = resolver.resolve(epoch_events)
+    plan: Any = resolver.resolve(epoch_events)
     candidates = tuple(plan.candidates)
     if len(candidates) != 2:
         raise RuntimeError("successor epoch did not isolate the two newly affected cards")
@@ -718,6 +721,8 @@ def _run_trial(database_path: Path, trial_ordinal: int) -> dict[str, Any]:
     if row is None:
         raise RuntimeError("live successor weight freeze event is missing")
     freeze_event = EventEnvelope.from_dict(json.loads(str(row[0])))
+    if not isinstance(freeze_event.command.payload, InlinePayload):
+        raise RuntimeError("live successor weight freeze payload must be inline")
     freeze_payload = freeze_event.command.payload.to_value()
     live_receipt = WeightReceipt(
         baseline.weight_authority.context,
@@ -816,6 +821,8 @@ def _run_trial(database_path: Path, trial_ordinal: int) -> dict[str, Any]:
         trust_store=store._trust_store,
         clock=lambda: "2026-08-25T18:00:03.500Z",
     )(final_field)
+    if isinstance(rolling_build, ManualActionRequirement):
+        raise RuntimeError("benchmark expected a pipeline build")
     component_latency["gate_optimizer"] = _elapsed_ms(started)
     started = perf_counter_ns()
     assembled = FieldAssemblyService(store).assemble(

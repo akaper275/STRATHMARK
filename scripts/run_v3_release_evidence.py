@@ -17,7 +17,7 @@ import sys
 import time
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any
 from uuid import uuid4
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -42,7 +42,7 @@ if __name__ == "__main__":
         # Check installed code before importing the signing/runtime dependencies.
         qualification_toolchain(ROOT)
 
-try:
+if TYPE_CHECKING:
     from scripts.release_evidence import (
         EVIDENCE_SCHEMA,
         PROOF_OPERATIONS,
@@ -54,18 +54,31 @@ try:
         wheel_identity,
         write_canonical_envelope,
     )
-except ModuleNotFoundError:  # direct script execution
-    from release_evidence import (
-        EVIDENCE_SCHEMA,
-        PROOF_OPERATIONS,
-        create_evidence_envelope,
-        dependency_snapshot,
-        git_head,
-        sha256_file,
-        source_tree_digest,
-        wheel_identity,
-        write_canonical_envelope,
-    )
+else:
+    try:
+        from scripts.release_evidence import (
+            EVIDENCE_SCHEMA,
+            PROOF_OPERATIONS,
+            create_evidence_envelope,
+            dependency_snapshot,
+            git_head,
+            sha256_file,
+            source_tree_digest,
+            wheel_identity,
+            write_canonical_envelope,
+        )
+    except ModuleNotFoundError:  # direct script execution
+        from release_evidence import (
+            EVIDENCE_SCHEMA,
+            PROOF_OPERATIONS,
+            create_evidence_envelope,
+            dependency_snapshot,
+            git_head,
+            sha256_file,
+            source_tree_digest,
+            wheel_identity,
+            write_canonical_envelope,
+        )
 
 from strathmark.v3.application.cutover import REQUIRED_RELEASE_EVIDENCE
 from strathmark.v3.contracts.canonical import canonical_digest

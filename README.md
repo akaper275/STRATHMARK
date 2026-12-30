@@ -65,6 +65,10 @@ Optional extras:
 
 For judge-facing operations, see [STRATHEX](https://github.com/akaper275/STRATHEX), [Managed event operations](docs/MANAGED_EVENTS.md), and the [Linux V3 competition setup guide](docs/V3_LINUX_COMPETITION.md).
 
+## Sample Benchmark Workbook (`woodchopping_clean.xlsx`)
+
+The repository includes `woodchopping_clean.xlsx` for offline benchmarking, regression testing, and validation only (`scripts/validate_v2.py`, `import_legacy.py --dry-run`). It contains historical public AAA-sanctioned woodchopping records with anonymized/synthetic competitor names keyed by `CompetitorID` (e.g. `Competitor C001`), and is excluded from distributed wheels and source-release archives of runtime distributions.
+
 ## Documentation
 
 - [V2 Model Card](docs/MODEL_CARD_V2.md) and Architecture Decision Records: [ADR-001 (Within-Competitor Fixed Effects)](docs/adr/001-within-competitor-fixed-effects-for-diameter.md), [ADR-002 (Causal Promotion Gates & V3 Quarantine)](docs/adr/002-causal-promotion-gates-and-v3-quarantine.md)

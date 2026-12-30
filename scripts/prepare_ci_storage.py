@@ -14,7 +14,7 @@ def main() -> None:
     args = parser.parse_args()
     environment_file = Path(os.environ["GITHUB_ENV"])
     root = Path(os.environ["RUNNER_TEMP"])
-    values = {}
+    values: dict[str, str] = {}
     if os.name == "nt":
         root = Path.home() / f".strathmark-ci-{uuid4().hex}"
         root.mkdir(mode=0o700)

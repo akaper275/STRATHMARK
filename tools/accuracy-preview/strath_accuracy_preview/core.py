@@ -12,6 +12,7 @@ import sys
 from dataclasses import dataclass
 from decimal import Decimal
 from pathlib import Path
+from typing import Any
 
 SCHEMA = "strath-accuracy-preview-v1"
 PURPOSE = "accuracy_preview_only"
@@ -118,7 +119,7 @@ class Candidate:
     root: Path
     manifest: dict
     calibration: dict
-    bundle: object
+    bundle: Any
 
 
 def load_candidate(root: Path) -> Candidate:
@@ -291,8 +292,11 @@ def forecast(
         ml = PositiveTimeDistribution.from_dict(native["ml"]["forecast"]["distribution"])
         if build_positive_distribution(raw, candidate.bundle.calibrator).to_dict() != ml.to_dict():
             raise ValueError("reconstructed native ML differs; no approximate substitution allowed")
+        history_depth = features["same_event_history_depth"]
+        if not isinstance(history_depth, int):
+            raise TypeError("same_event_history_depth must be an integer")
         changed_formula, changed_ml, pool = apply_calibration(
-            formula, ml, raw, features["same_event_history_depth"], candidate.calibration
+            formula, ml, raw, history_depth, candidate.calibration
         )
         results.append(
             {

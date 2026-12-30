@@ -6,22 +6,30 @@ import argparse
 import json
 import sys
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
-try:
+if TYPE_CHECKING:
     from scripts.release_evidence import (
         canonical_json_bytes,
         evidence_receipt_digests,
         load_canonical_envelope,
         verify_evidence_envelope,
     )
-except ModuleNotFoundError:  # direct ``python scripts/verify_v3_release.py`` execution
-    from release_evidence import (
-        canonical_json_bytes,
-        evidence_receipt_digests,
-        load_canonical_envelope,
-        verify_evidence_envelope,
-    )
+else:
+    try:
+        from scripts.release_evidence import (
+            canonical_json_bytes,
+            evidence_receipt_digests,
+            load_canonical_envelope,
+            verify_evidence_envelope,
+        )
+    except ModuleNotFoundError:  # direct ``python scripts/verify_v3_release.py`` execution
+        from release_evidence import (
+            canonical_json_bytes,
+            evidence_receipt_digests,
+            load_canonical_envelope,
+            verify_evidence_envelope,
+        )
 
 from strathmark.v3.application.cutover import (
     REQUIRED_RELEASE_EVIDENCE,

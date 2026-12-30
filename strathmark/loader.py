@@ -11,6 +11,7 @@ Public API
     load_results_for_competitor(df, id)   -> pd.DataFrame
 """
 
+import re
 import warnings
 
 import pandas as pd
@@ -69,14 +70,18 @@ def _validate_results(df: pd.DataFrame) -> pd.DataFrame:
             f"(found: {bad_events.unique().tolist()}). Event codes must be uppercase (e.g. 'SB', 'UH')."
         )
 
-    # Date column: must be datetime/date — detect year-only integers
+    # Normalize "Date (optional)" -> "Date" when "Date" is not already present
+    if "Date (optional)" in df.columns and "Date" not in df.columns:
+        df = df.rename(columns={"Date (optional)": "Date"})
+
+    # Date column: must be datetime/date — detect year-only integers or strings
     if "Date" in df.columns:
         date_col = df["Date"].dropna()
-        # If any value is a plain integer it is likely a year
+        # If any value is a plain integer/whole float in 1900..2100 or a 4-digit year string, reject it
         int_mask = date_col.apply(
             lambda v: (
-                isinstance(v, (int,))
-                or (isinstance(v, float) and v == int(v) and 1900 <= v <= 2100)
+                (isinstance(v, int) and not isinstance(v, bool))
+                or (isinstance(v, float) and v.is_integer() and 1900 <= v <= 2100)
             )
         )
         if int_mask.any():
@@ -84,10 +89,22 @@ def _validate_results(df: pd.DataFrame) -> pd.DataFrame:
                 "Results sheet Date column contains year-only integers. "
                 "Provide full dates (e.g. 2024-01-15) instead."
             )
+        str_year_mask = date_col.apply(
+            lambda v: (
+                isinstance(v, str)
+                and bool(re.fullmatch(r"[0-9]{4}", v.strip()))
+                and 1900 <= int(v.strip()) <= 2100
+            )
+        )
+        if str_year_mask.any():
+            raise ValueError(
+                "Results sheet Date column contains year-only strings. "
+                "Provide full dates (e.g. 2024-01-15) instead."
+            )
         # Attempt coercion and warn on unparseable values
         try:
             df = df.copy()
-            df["Date"] = pd.to_datetime(df["Date"], errors="coerce")
+            df["Date"] = pd.to_datetime(df["Date"], format="mixed", errors="coerce")
         except Exception:
             pass
 
@@ -177,7 +194,18 @@ def load_results_for_competitor(
     mask = results_df["CompetitorID"].astype(str) == str(competitor_id)
     subset = results_df[mask].copy()
 
-    if "Date" in subset.columns:
-        subset = subset.sort_values("Date", ascending=True, na_position="last")
+    date_col = (
+        "Date"
+        if "Date" in subset.columns
+        else ("Date (optional)" if "Date (optional)" in subset.columns else None)
+    )
+    if date_col is not None:
+        subset = subset.sort_values(
+            date_col,
+            ascending=True,
+            na_position="last",
+            kind="mergesort",
+            key=lambda s: pd.to_datetime(s, format="mixed", errors="coerce"),
+        )
 
     return subset.reset_index(drop=True)
